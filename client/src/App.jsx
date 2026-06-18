@@ -22,6 +22,12 @@ const Login = lazy(() => import('./pages/auth/Login'));
 const Register = lazy(() => import('./pages/auth/Register'));
 const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword'));
 const About = lazy(() => import('./pages/About'));
+const Tafseer = lazy(() => import('./pages/Tafseer'));
+const LearnArabic = lazy(() => import('./pages/LearnArabic'));
+const TajweedRules = lazy(() => import('./pages/TajweedRules'));
+const Contact = lazy(() => import('./pages/Contact'));
+const FAQ = lazy(() => import('./pages/FAQ'));
+const Feedback = lazy(() => import('./pages/Feedback'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 const Dashboard = lazy(() => import('./pages/dashboard/Dashboard'));
 const DashboardProfile = lazy(() => import('./pages/dashboard/DashboardProfile'));
@@ -285,6 +291,54 @@ export default function App() {
             element={
               <PublicLayout>
                 <SuspenseWrapper><About /></SuspenseWrapper>
+              </PublicLayout>
+            }
+          />
+          <Route
+            path="/tafseer"
+            element={
+              <PublicLayout>
+                <SuspenseWrapper><Tafseer /></SuspenseWrapper>
+              </PublicLayout>
+            }
+          />
+          <Route
+            path="/learn-arabic"
+            element={
+              <PublicLayout>
+                <SuspenseWrapper><LearnArabic /></SuspenseWrapper>
+              </PublicLayout>
+            }
+          />
+          <Route
+            path="/tajweed-rules"
+            element={
+              <PublicLayout>
+                <SuspenseWrapper><TajweedRules /></SuspenseWrapper>
+              </PublicLayout>
+            }
+          />
+          <Route
+            path="/contact"
+            element={
+              <PublicLayout>
+                <SuspenseWrapper><Contact /></SuspenseWrapper>
+              </PublicLayout>
+            }
+          />
+          <Route
+            path="/faq"
+            element={
+              <PublicLayout>
+                <SuspenseWrapper><FAQ /></SuspenseWrapper>
+              </PublicLayout>
+            }
+          />
+          <Route
+            path="/feedback"
+            element={
+              <PublicLayout>
+                <SuspenseWrapper><Feedback /></SuspenseWrapper>
               </PublicLayout>
             }
           />

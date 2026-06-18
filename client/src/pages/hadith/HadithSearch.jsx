@@ -26,9 +26,9 @@ const books = [
 
 const grades = [
   { value: '', label: 'All Grades' },
-  { value: 'Sahih', label: 'Sahih' },
-  { value: 'Hasan', label: 'Hasan' },
-  { value: 'Daif', label: 'Daif' },
+  { value: 'sahih', label: 'Sahih' },
+  { value: 'hasan', label: 'Hasan' },
+  { value: 'daif', label: 'Daif' },
 ];
 
 export default function HadithSearch() {
@@ -64,7 +64,7 @@ export default function HadithSearch() {
     setError(null);
     try {
       const data = await hadithService.searchHadith(searchTerm);
-      let list = data?.results || data?.hadith || (Array.isArray(data) ? data : []);
+      let list = data?.hadiths || data?.results || data?.hadith || (Array.isArray(data) ? data : []);
       if (filterBook) list = list.filter((h) => h.bookSlug === filterBook || h.bookName?.toLowerCase().includes(filterBook));
       if (filterGrade) list = list.filter((h) => h.grade === filterGrade);
       setResults(list);

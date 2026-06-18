@@ -109,8 +109,8 @@ export default function Register() {
         payload.bio = form.bio.trim();
       }
       await register(payload.name, payload.email, payload.password);
-      toast.success('Account created successfully! Welcome to Nur Al-Quran.');
-      navigate('/dashboard', { replace: true });
+      toast.success('Account created successfully! Please log in.');
+      navigate('/login', { replace: true });
     } catch (err) {
       const msg = err.response?.data?.message || err.message || 'Registration failed';
       toast.error(msg);
@@ -256,6 +256,7 @@ export default function Register() {
                 </button>
               </div>
               <PasswordStrength password={form.password} />
+              <p className="text-xs text-gray-400 mt-1">At least 8 characters required</p>
               {errors.password && <p className="mt-1 text-xs text-red-500">{errors.password}</p>}
             </div>
 

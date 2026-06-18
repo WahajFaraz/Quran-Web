@@ -23,6 +23,8 @@ const prayerRoutes = require('./routes/prayerRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 const aalimRoutes = require('./routes/aalimRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+const subscriberRoutes = require('./routes/subscriberRoutes');
+const contactRoutes = require('./routes/contactRoutes');
 
 const app = express();
 
@@ -72,6 +74,8 @@ app.use('/api/prayer', prayerRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/aalims', aalimRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api', subscriberRoutes);
+app.use('/api/contact', contactRoutes);
 
 app.all('*', (req, res, next) => {
   next(new AppError(`Route ${req.originalUrl} not found`, 404));

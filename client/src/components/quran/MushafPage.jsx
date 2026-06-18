@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
 import { SURAH_NAMES } from '../../utils/constants';
 
-const FONT_SIZE_MAP = { base: 'text-sm', lg: 'text-base', xl: 'text-lg', '2xl': 'text-xl', '3xl': 'text-2xl' };
-const LINE_HEIGHT_MAP = { base: 'leading-8', lg: 'leading-9', xl: 'leading-[44px]', '2xl': 'leading-[48px]', '3xl': 'leading-[52px]' };
-const AYAH_NUM_SIZE = { base: 'w-5 h-5 text-[8px]', lg: 'w-[22px] h-[22px] text-[9px]', xl: 'w-[26px] h-[26px] text-[10px]', '2xl': 'w-[28px] h-[28px] text-[11px]', '3xl': 'w-[30px] h-[30px] text-xs' };
-const SURAH_HEADER_FONT = { base: 'text-sm', lg: 'text-base', xl: 'text-lg', '2xl': 'text-xl', '3xl': 'text-2xl' };
+const FONT_SIZE_MAP = { base: 'text-[1.1rem]', lg: 'text-[1.25rem]', xl: 'text-[1.45rem]', '2xl': 'text-[1.65rem]', '3xl': 'text-[1.9rem]' };
+const AYAH_FONT_SIZE = { base: 'text-[1.5rem]', lg: 'text-[1.7rem]', xl: 'text-[2rem]', '2xl': 'text-[2.3rem]', '3xl': 'text-[2.6rem]' };
+const SURAH_HEADER_FONT = { base: 'text-lg', lg: 'text-xl', xl: 'text-2xl', '2xl': 'text-3xl', '3xl': 'text-4xl' };
+const TRANSLATION_SIZE = { base: 'text-[10px]', lg: 'text-[11px]', xl: 'text-xs', '2xl': 'text-sm', '3xl': 'text-sm' };
 
 const surahNamesArabic = [
   'الفاتحة', 'البقرة', 'آل عمران', 'النساء', 'المائدة', 'الأنعام', 'الأعراف', 'الأنفال', 'التوبة', 'يونس',
@@ -23,7 +23,7 @@ const surahNamesArabic = [
 
 const revelationTypesList = [
   'مكية', 'مدنية', 'مدنية', 'مدنية', 'مدنية', 'مكية', 'مكية', 'مدنية', 'مدنية', 'مكية',
-  'مكية', 'مكية', 'مدنية', 'مكية', 'الحجر', 'مكية', 'مكية', 'مكية', 'مكية', 'مكية',
+  'مكية', 'مكية', 'مدنية', 'مكية', 'مكية', 'مكية', 'مكية', 'مكية', 'مكية', 'مكية',
   'مكية', 'مدنية', 'مكية', 'مدنية', 'مكية', 'مكية', 'مكية', 'مكية', 'مكية', 'مكية',
   'مكية', 'مكية', 'مدنية', 'مكية', 'مكية', 'مكية', 'مكية', 'مكية', 'مكية', 'مكية',
   'مكية', 'مكية', 'مكية', 'مكية', 'مكية', 'مكية', 'مدنية', 'مدنية', 'مدنية', 'مكية',
@@ -51,7 +51,20 @@ const totalAyahsBySurah = [
   5, 4, 5, 6,
 ];
 
-export default function MushafPage({ ayahs, lines, fontSize = 'xl', showTranslation, pageNumber, totalPages, prevPageLastSurah }) {
+function convertToArabicNumeral(num) {
+  const arabicNumerals = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  return String(num).split('').map(d => arabicNumerals[parseInt(d, 10)] || d).join('');
+}
+
+const DecorativeDiamond = () => (
+  <svg viewBox="0 0 40 40" fill="none" className="w-6 h-6 sm:w-8 sm:h-8">
+    <rect x="2" y="2" width="36" height="36" rx="4" stroke="currentColor" strokeWidth="1.5" className="text-amber-700/50 dark:text-amber-500/40" />
+    <path d="M20 6L34 20L20 34L6 20Z" stroke="currentColor" strokeWidth="0.8" fill="none" className="text-amber-700/40 dark:text-amber-500/30" />
+    <path d="M20 10L30 20L20 30L10 20Z" stroke="currentColor" strokeWidth="0.6" fill="none" className="text-amber-600/30 dark:text-amber-400/20" />
+  </svg>
+);
+
+export default function MushafPage({ ayahs, lines, fontSize = 'xl', translationLang = 'en', pageNumber, totalPages, prevPageLastSurah }) {
   const pageInfo = useMemo(() => {
     if (!ayahs.length) return { isNewSurah: false, juzNumber: null, hasSajdah: false, surahsOnPage: [] };
     const first = ayahs[0];
@@ -67,7 +80,7 @@ export default function MushafPage({ ayahs, lines, fontSize = 'xl', showTranslat
       firstSurahNumber: first.surahNumber,
       isNewSurah: !prevPageLastSurah || prevPageLastSurah !== first.surahNumber,
       surahsOnPage,
-      juzNumber: first.juz,
+      juzNumber: first.juz || first.juzNumber,
       hasSajdah: ayahs.some(a => a.sajdah),
     };
   }, [ayahs, prevPageLastSurah]);
@@ -86,169 +99,224 @@ export default function MushafPage({ ayahs, lines, fontSize = 'xl', showTranslat
   }, [pageInfo]);
 
   const juzNumber = pageInfo.juzNumber;
+  const hasTranslation = translationLang !== 'off';
+
+  const fontSizeClass = FONT_SIZE_MAP[fontSize] || 'text-[1.45rem]';
+  const ayahFontClass = AYAH_FONT_SIZE[fontSize] || 'text-[2rem]';
+  const transSizeClass = TRANSLATION_SIZE[fontSize] || 'text-xs';
 
   return (
-    <div className="relative mx-auto" style={{ maxWidth: '580px' }}>
+    <div className="relative mx-auto w-full" style={{ maxWidth: '680px' }}>
       <div
-        className="relative bg-[#faf8f2] dark:bg-gray-950 rounded-sm border border-gray-300 dark:border-gray-700 shadow-lg overflow-hidden"
-        style={{ minHeight: '680px' }}
+        className="relative rounded-sm overflow-hidden shadow-xl"
+        style={{ minHeight: '780px' }}
       >
-        {/* Thin inner frame line - mimics the printed border */}
-        <div className="m-[7px] sm:m-[9px] border border-gray-400/30 dark:border-gray-600/30 overflow-hidden" style={{ minHeight: 'calc(100% - 18px)' }}>
-          <div className="px-3 sm:px-5 py-6 sm:py-8">
+        {/* Background */}
+        <div className="absolute inset-0 bg-[#f5f0e1] dark:bg-[#0f0f1a]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,255,240,0.4)_0%,transparent_70%)] dark:bg-[radial-gradient(ellipse_at_center,rgba(255,255,240,0.02)_0%,transparent_70%)]" />
 
-            {/* === Surah Header (rosette style) === */}
-            {surahHeader && (
-              <>
-                {/* Decorative separator line above */}
-                <div className="flex items-center justify-center mb-5 mt-1">
-                  <div className="h-px flex-1 bg-gray-400/30 dark:bg-gray-600/30" />
-                  <div className="mx-3 sm:mx-4 text-gray-400 dark:text-gray-500 select-none" style={{ fontSize: '8px', lineHeight: 1 }}>
-                    ⁝⁝⁝⁝⁝⁝⁝⁝⁝⁝⁝⁝⁝⁝
+        {/* Decorative border */}
+        <div
+          className="absolute inset-[3px] rounded-sm pointer-events-none"
+          style={{
+            border: '2px solid #b8a88a',
+            boxShadow: 'inset 0 0 0 4px rgba(232,220,200,0.6), inset 0 0 0 7px #b8a88a',
+          }}
+        />
+
+        {/* Corner diamonds */}
+        <div className="absolute top-2 left-2 z-10 text-amber-700/50 dark:text-amber-500/40"><DecorativeDiamond /></div>
+        <div className="absolute top-2 right-2 z-10 text-amber-700/50 dark:text-amber-500/40"><DecorativeDiamond /></div>
+        <div className="absolute bottom-2 left-2 z-10 text-amber-700/50 dark:text-amber-500/40"><DecorativeDiamond /></div>
+        <div className="absolute bottom-2 right-2 z-10 text-amber-700/50 dark:text-amber-500/40"><DecorativeDiamond /></div>
+
+        {/* Inner content */}
+        <div className="relative px-8 sm:px-12 py-10 sm:py-12" style={{ minHeight: '100%' }}>
+          {/* Surah Header */}
+          {surahHeader && (
+            <div className="mb-8">
+              <div className="flex items-center justify-center mb-4">
+                <div className="h-[1px] flex-1" style={{ background: 'linear-gradient(to left, transparent, #c4b693, transparent)' }} />
+                <div className="mx-3 text-[#b8a88a] dark:text-[#c4b693] text-[10px] tracking-[0.3em] select-none">✦</div>
+                <div className="h-[1px] flex-1" style={{ background: 'linear-gradient(to right, transparent, #c4b693, transparent)' }} />
+              </div>
+
+              <div className="text-center">
+                <div className="inline-flex flex-col items-center">
+                  <div className="flex items-center gap-4 mb-1">
+                    <span className="text-[#b8a88a] dark:text-[#c4b693] text-lg">◈</span>
+                    <span className="text-[#b8a88a] dark:text-[#c4b693] text-xs tracking-[0.5em]">✦ ✦ ✦</span>
+                    <span className="text-[#b8a88a] dark:text-[#c4b693] text-lg">◈</span>
                   </div>
-                  <div className="h-px flex-1 bg-gray-400/30 dark:bg-gray-600/30" />
-                </div>
-
-                {/* Surah name in center - large Arabic */}
-                <div className="text-center">
                   <span
-                    className={`${SURAH_HEADER_FONT[fontSize] || 'text-lg'} text-gray-800 dark:text-gray-200 font-bold tracking-wide`}
+                    className={`${SURAH_HEADER_FONT[fontSize] || 'text-2xl'} text-gray-800 dark:text-gray-100 font-bold tracking-wide`}
                     dir="rtl"
-                    style={{ fontFamily: "'Scheherazade New', 'Amiri', serif" }}
+                    style={{ fontFamily: "'Scheherazade New', 'Amiri', 'Traditional Arabic', serif" }}
                   >
                     {surahHeader.nameArabic}
                   </span>
-                </div>
-
-                {/* Revelation type + ayah count line */}
-                <div className="text-center mt-1.5 mb-1">
-                  <span
-                    className="text-[10px] sm:text-[11px] text-gray-500 dark:text-gray-400"
-                    style={{ fontFamily: "'Scheherazade New', 'Amiri', serif" }}
-                    dir="rtl"
-                  >
-                    {surahHeader.revelationType} — {convertToArabicNumeral(surahHeader.totalAyahs)} — {surahHeader.number}
-                  </span>
-                </div>
-
-                {/* Decorative rosette / star symbol below header */}
-                <div className="text-center mb-4 mt-1">
-                  <span className="text-gray-400 dark:text-gray-500 select-none text-[16px] sm:text-lg leading-none">
-                    ❋
-                  </span>
-                </div>
-
-                {/* Bismillah (not for Al-Fatiha 1 or At-Tawbah 9) */}
-                {surahHeader.number !== 1 && surahHeader.number !== 9 && (
-                  <div className="text-center mb-4">
+                  {surahHeader.number === 1 && (
                     <span
-                      className="text-gray-700 dark:text-gray-300 tracking-wider"
-                      dir="rtl"
-                      style={{ fontFamily: "'Scheherazade New', 'Amiri', serif", fontSize: fontSize === 'base' ? '0.9rem' : fontSize === 'lg' ? '1rem' : fontSize === 'xl' ? '1.1rem' : fontSize === '2xl' ? '1.25rem' : '1.4rem' }}
+                      className="text-sm sm:text-base text-gray-500 dark:text-gray-400 mt-1"
+                      style={{ fontFamily: "'Scheherazade New', 'Amiri', serif" }}
                     >
-                      ﷽
+                      {surahHeader.nameEnglish}
+                    </span>
+                  )}
+                  <div className="flex items-center gap-3 mt-1.5">
+                    <span className="text-[10px] text-gray-500 dark:text-gray-400" style={{ fontFamily: "'Scheherazade New', 'Amiri', serif" }}>
+                      {surahHeader.revelationType}
+                    </span>
+                    <span className="text-[#b8a88a] dark:text-[#c4b693] text-[8px]">◈</span>
+                    <span className="text-[10px] text-gray-500 dark:text-gray-400" style={{ fontFamily: "'Scheherazade New', 'Amiri', serif" }}>
+                      {convertToArabicNumeral(surahHeader.totalAyahs)} آية
+                    </span>
+                    <span className="text-[#b8a88a] dark:text-[#c4b693] text-[8px]">◈</span>
+                    <span className="text-[10px] text-gray-500 dark:text-gray-400" style={{ fontFamily: "'Scheherazade New', 'Amiri', serif" }}>
+                      {surahHeader.number}
                     </span>
                   </div>
-                )}
-              </>
-            )}
-
-            {/* === Juz marker in left margin === */}
-            {juzNumber && pageInfo.isNewSurah && (
-              <div className="absolute right-0 top-1/3 -translate-y-1/2 hidden sm:block" dir="ltr">
-                <div
-                  className="flex flex-col items-center gap-0.5 px-[3px] py-2 border-l border-gray-400/20 dark:border-gray-600/20"
-                  style={{ fontFamily: "'Scheherazade New', 'Amiri', serif" }}
-                >
-                  <span className="text-[8px] text-gray-500/60 dark:text-gray-400/40">الجزء</span>
-                  <span className="text-[10px] text-gray-600 dark:text-gray-400 font-bold">{convertToArabicNumeral(juzNumber)}</span>
                 </div>
               </div>
-            )}
 
-            {/* === Ayah Lines — pure RTL block layout === */}
-            <div dir="rtl">
-              {lines.map((line, idx) => {
-                const isLastLineOfAyah = idx === lines.length - 1 || lines[idx + 1].ayahNumber !== line.ayahNumber || lines[idx + 1].surahNumber !== line.surahNumber;
-                const ayahData = ayahs.find(a => a.surahNumber === line.surahNumber && a.ayahNumber === line.ayahNumber);
-                const isSajdah = ayahData?.sajdah;
+              {/* Rosette */}
+              <div className="text-center mt-4 mb-1">
+                <span className="text-[#b8a88a] dark:text-[#c4b693] text-xl select-none leading-none">۞</span>
+              </div>
 
-                return (
-                  <div
-                    key={idx}
-                    className={`${FONT_SIZE_MAP[fontSize]} ${LINE_HEIGHT_MAP[fontSize]} text-gray-800 dark:text-gray-200`}
+              {/* Bismillah */}
+              {surahHeader.number !== 1 && surahHeader.number !== 9 && (
+                <div className="text-center mt-4 mb-2">
+                  <span
+                    className="inline-block text-gray-700 dark:text-gray-300 tracking-wider px-10 py-2 rounded-sm"
+                    dir="rtl"
                     style={{
                       fontFamily: "'Scheherazade New', 'Amiri', serif",
-                      textAlign: 'justify',
-                      wordSpacing: '0.01em',
+                      fontSize: ayahFontClass.includes('text-[1.5') ? '1.1rem' : ayahFontClass.includes('text-[1.7') ? '1.25rem' : ayahFontClass.includes('text-[2') ? '1.4rem' : ayahFontClass.includes('text-[2.3') ? '1.6rem' : '1.8rem',
+                      background: 'linear-gradient(to right, transparent, rgba(196, 182, 147, 0.12), transparent)',
                     }}
                   >
-                    {line.text}
+                    ﷽
+                  </span>
+                </div>
+              )}
+
+              <div className="flex items-center justify-center mt-3">
+                <div className="h-[1px] flex-1" style={{ background: 'linear-gradient(to left, transparent, #c4b693, transparent)' }} />
+                <div className="mx-3 text-[#b8a88a] dark:text-[#c4b693] text-[10px] tracking-[0.3em] select-none">✦</div>
+                <div className="h-[1px] flex-1" style={{ background: 'linear-gradient(to right, transparent, #c4b693, transparent)' }} />
+              </div>
+            </div>
+          )}
+
+          {/* Juz marker */}
+          {juzNumber && pageInfo.isNewSurah && (
+            <div className="absolute right-3 sm:right-5 top-1/3 -translate-y-1/2 hidden sm:block" dir="ltr">
+              <div className="flex flex-col items-center gap-0.5 px-1 py-3" style={{ borderRight: '1px solid rgba(196, 182, 147, 0.3)' }}>
+                <span className="text-[7px] text-gray-500/60 dark:text-gray-400/40" style={{ fontFamily: "'Scheherazade New', 'Amiri', serif" }}>الجزء</span>
+                <span className="text-[9px] text-gray-600 dark:text-gray-400 font-bold" style={{ fontFamily: "'Scheherazade New', 'Amiri', serif" }}>{convertToArabicNumeral(juzNumber)}</span>
+              </div>
+            </div>
+          )}
+
+          {/* Ayah Lines */}
+          <div dir="rtl">
+            {lines.map((line, idx) => {
+              const isLastLineOfAyah = idx === lines.length - 1 || lines[idx + 1].ayahNumber !== line.ayahNumber || lines[idx + 1].surahNumber !== line.surahNumber;
+              const ayahData = ayahs.find(a => a.surahNumber === line.surahNumber && a.ayahNumber === line.ayahNumber);
+              const isSajdah = ayahData?.sajdah;
+              const showTranslation = isLastLineOfAyah && hasTranslation && ayahData;
+              const transText = showTranslation ? (translationLang === 'ur' ? ayahData.translationUr : ayahData.translation) : null;
+
+              return (
+                <div key={idx} className={isLastLineOfAyah ? 'mb-4' : 'mb-0'}>
+                  <div
+                    className={`${fontSizeClass} leading-[2.8rem] sm:leading-[3.2rem] text-gray-900 dark:text-[#e8dcc8] transition-colors`}
+                    style={{
+                      fontFamily: "'Scheherazade New', 'Amiri', 'Traditional Arabic', serif",
+                      direction: 'rtl',
+                      textAlign: 'justify',
+                    }}
+                  >
+                    <span>{line.text}</span>
+
+                    {/* Sajdah symbol */}
                     {isSajdah && (
-                      <span className="text-gray-500 dark:text-gray-400 leading-none mx-[1px]"
-                        style={{ fontSize: '0.7em' }}> ۩</span>
+                      <span className="text-gray-500 dark:text-gray-400 leading-none mx-[2px]" style={{ fontSize: '0.75em' }}> ۩</span>
                     )}
+
+                    {/* Ayah-end circle */}
                     {isLastLineOfAyah && (
                       <span
-                        className="inline-flex items-center justify-center align-middle"
+                        className="inline-flex items-center justify-center align-middle mx-1.5 text-amber-800 dark:text-amber-300"
                         style={{
-                          fontFamily: 'serif',
-                          width: fontSize === 'base' ? '18px' : fontSize === 'lg' ? '20px' : fontSize === 'xl' ? '22px' : fontSize === '2xl' ? '24px' : '26px',
-                          height: fontSize === 'base' ? '18px' : fontSize === 'lg' ? '20px' : fontSize === 'xl' ? '22px' : fontSize === '2xl' ? '24px' : '26px',
-                          border: '1.5px solid #999',
+                          fontFamily: "'Scheherazade New', 'Amiri', serif",
+                          width: fontSize === 'base' ? '22px' : fontSize === 'lg' ? '24px' : fontSize === 'xl' ? '26px' : fontSize === '2xl' ? '30px' : '34px',
+                          height: fontSize === 'base' ? '22px' : fontSize === 'lg' ? '24px' : fontSize === 'xl' ? '26px' : fontSize === '2xl' ? '30px' : '34px',
+                          border: '2px solid #b8a88a',
                           borderRadius: '50%',
-                          color: '#555',
-                          background: 'transparent',
+                          background: 'rgba(255,255,255,0.3)',
                           lineHeight: 1,
-                          fontSize: fontSize === 'base' ? '8px' : fontSize === 'lg' ? '9px' : fontSize === 'xl' ? '10px' : fontSize === '2xl' ? '11px' : '12px',
-                          marginRight: '3px',
+                          fontSize: fontSize === 'base' ? '10px' : fontSize === 'lg' ? '11px' : fontSize === 'xl' ? '12px' : fontSize === '2xl' ? '13px' : '14px',
                           verticalAlign: 'middle',
+                          position: 'relative',
+                          top: '-1px',
                         }}
                       >
                         {convertToArabicNumeral(line.ayahNumber)}
                       </span>
                     )}
                   </div>
-                );
-              })}
-            </div>
 
-            {/* === Translation (optional, below the main text) === */}
-            {showTranslation && ayahs.length > 0 && (
-              <div className="mt-5 pt-4 border-t border-gray-300/50 dark:border-gray-700/50 space-y-2">
-                {ayahs.map((ayah) => (
-                  ayah.translation ? (
-                    <div key={`${ayah.surahNumber}-${ayah.ayahNumber}`} className="flex gap-2 text-left" dir="ltr">
-                      <span className="text-[9px] font-bold text-gray-500 dark:text-gray-400 mt-0.5 shrink-0 font-serif" dir="rtl">
-                        {convertToArabicNumeral(ayah.ayahNumber)}
-                      </span>
-                      <p className="text-xs text-gray-600 dark:text-gray-400 leading-relaxed">{ayah.translation}</p>
+                  {/* Translation */}
+                  {transText && (
+                    <div className="text-left mt-1.5" dir={translationLang === 'ur' ? 'rtl' : 'ltr'}>
+                      <div
+                        className={`${transSizeClass} text-gray-700 dark:text-gray-300 leading-relaxed px-3.5 py-2 rounded-md`}
+                        style={{
+                          background: 'linear-gradient(to right, rgba(196, 182, 147, 0.12), rgba(196, 182, 147, 0.04))',
+                          borderLeft: translationLang !== 'ur' ? '3px solid rgba(180, 160, 120, 0.5)' : 'none',
+                          borderRight: translationLang === 'ur' ? '3px solid rgba(180, 160, 120, 0.5)' : 'none',
+                          fontFamily: translationLang === 'ur' ? "'Noto Nastaliq Urdu', 'Traditional Arabic', serif" : "'Inter', 'Segoe UI', sans-serif",
+                        }}
+                      >
+                        {transText}
+                      </div>
                     </div>
-                  ) : null
-                ))}
-              </div>
-            )}
+                  )}
+                </div>
+              );
+            })}
           </div>
+
+          {/* Hizb marker */}
+          {lines.length > 0 && (
+            <div className="text-center my-4">
+              <span className="text-[#b8a88a] dark:text-[#c4b693] text-lg select-none leading-none">﴿ ﴾</span>
+            </div>
+          )}
         </div>
 
-        {/* === Page Footer === */}
-        <div className="absolute bottom-2 sm:bottom-3 left-0 right-0 flex items-center justify-center gap-6 sm:gap-10 text-[9px] sm:text-[10px] text-gray-500 dark:text-gray-400 select-none">
+        {/* Page Footer */}
+        <div
+          className="absolute bottom-0 left-0 right-0 flex items-center justify-center gap-8 py-2.5 text-[10px] text-gray-500 dark:text-gray-400 select-none z-10"
+          style={{
+            borderTop: '1px solid rgba(196, 182, 147, 0.25)',
+            background: 'linear-gradient(to top, rgba(245, 240, 225, 0.9), transparent)',
+          }}
+        >
+          <div className="absolute inset-0 bg-[#0f0f1a]/90 dark:block hidden pointer-events-none" />
           <span dir="rtl" style={{ fontFamily: "'Scheherazade New', 'Amiri', serif" }}>
             {pageInfo.surahsOnPage.length === 1 ? surahNamesArabic[pageInfo.firstSurahNumber - 1] || '' : ''}
           </span>
-          <span className="font-bold text-gray-600 dark:text-gray-300" style={{ fontFamily: 'serif' }}>
+          <span className="text-gray-700 dark:text-gray-300 font-bold text-sm" style={{ fontFamily: "'Scheherazade New', 'Amiri', serif" }}>
             {convertToArabicNumeral(pageNumber)}
           </span>
-          <span className="text-gray-500/60 dark:text-gray-500/60">
+          <span className="text-gray-400 dark:text-gray-500">
             {pageNumber}
           </span>
         </div>
       </div>
     </div>
   );
-}
-
-function convertToArabicNumeral(num) {
-  const arabicNumerals = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-  return String(num).split('').map(d => arabicNumerals[parseInt(d, 10)] || d).join('');
 }

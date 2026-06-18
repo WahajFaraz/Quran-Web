@@ -4,6 +4,9 @@ import { motion } from 'framer-motion';
 import { FiMail, FiSend, FiArrowRight } from 'react-icons/fi';
 import { APP_NAME, APP_DESCRIPTION } from '../../utils/constants';
 import toast from 'react-hot-toast';
+import axios from 'axios';
+
+const API = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 const footerLinks = [
   {
@@ -19,19 +22,19 @@ const footerLinks = [
   {
     title: 'Resources',
     links: [
-      { label: 'Tafseer', path: '/quran' },
+      { label: 'Tafseer', path: '/tafseer' },
       { label: 'Hifz Program', path: '/hifz' },
-      { label: 'Learn Arabic', path: '/quran' },
-      { label: 'Tajweed Rules', path: '/quran' },
+      { label: 'Learn Arabic', path: '/learn-arabic' },
+      { label: 'Tajweed Rules', path: '/tajweed-rules' },
     ],
   },
   {
     title: 'Support',
     links: [
       { label: 'About Us', path: '/about' },
-      { label: 'Contact', path: '/about' },
-      { label: 'FAQ', path: '/about' },
-      { label: 'Feedback', path: '/about' },
+      { label: 'Contact', path: '/contact' },
+      { label: 'FAQ', path: '/faq' },
+      { label: 'Feedback', path: '/feedback' },
     ],
   },
 ];
@@ -47,15 +50,22 @@ export default function Footer() {
   const [email, setEmail] = useState('');
   const [subscribing, setSubscribing] = useState(false);
 
-  const handleSubscribe = (e) => {
+  const handleSubscribe = async (e) => {
     e.preventDefault();
-    if (!email) return;
+    if (!email) {
+      toast.error('Please enter your email');
+      return;
+    }
     setSubscribing(true);
-    setTimeout(() => {
+    try {
+      await axios.post(`${API}/api/subscribe`, { email });
       toast.success('Subscribed to newsletter!');
       setEmail('');
+    } catch {
+      toast.error('Subscription failed. Try again.');
+    } finally {
       setSubscribing(false);
-    }, 1000);
+    }
   };
 
   return (
@@ -153,7 +163,7 @@ export default function Footer() {
             </p>
           </div>
           <p className="text-xs text-gray-600 text-center mt-3">
-            Made with ❤️ for the Ummah
+            Made By Wahaj Faraz, Hamza Islam & S.M Faizan Azfar with ❤️
           </p>
         </div>
       </div>

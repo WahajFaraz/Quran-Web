@@ -16,7 +16,7 @@ router.get('/juz/:id', quranController.getJuz);
 router.get('/ayah/:surahNumber/:ayahNumber', getAyahValidation, validate, quranController.getAyah);
 router.get('/search', searchQuranValidation, validate, quranController.searchQuran);
 router.get('/tafseer/:surahNumber/:ayahNumber', quranController.getTafseer);
-router.get('/audio/:surahNumber', quranController.getAudio);
+router.get('/audio/:surahNumber/:qariId', quranController.getAudio);
 
 router.get('/bookmarks', protect, quranController.getBookmarks);
 router.post('/bookmarks', protect, addBookmarkValidation, validate, quranController.addBookmark);

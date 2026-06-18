@@ -53,7 +53,8 @@ export default function HadithBook() {
   const filteredChapters = (Array.isArray(chapters) ? chapters : []).filter((ch) => {
     if (!debouncedSearch) return true;
     const q = debouncedSearch.toLowerCase();
-    return (ch.name && ch.name.toLowerCase().includes(q));
+    const chapterName = ch.chapterName || ch.name || '';
+    return chapterName.toLowerCase().includes(q);
   });
 
   if (loading) {
@@ -144,23 +145,23 @@ export default function HadithBook() {
           ) : (
             <motion.div variants={containerVariants} initial="hidden" animate="visible" className="space-y-2">
               {filteredChapters.map((ch, idx) => (
-                <motion.div key={ch.id || idx} variants={itemVariants}>
-                  <Link
-                    to={`/hadith/books/${bookSlug}/chapters/${ch.number || ch.chapterNumber || ch.id}`}
-                    className="flex items-center gap-4 p-4 bg-white dark:bg-gray-900/80 rounded-xl border border-gray-100 dark:border-gray-800 hover:border-amber-200/50 dark:hover:border-amber-800/50 hover:shadow-md transition-all duration-200 group"
-                  >
-                    <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-900/20 flex items-center justify-center shrink-0 group-hover:bg-amber-100 dark:group-hover:bg-amber-900/40 transition-colors">
-                      <span className="text-sm font-bold text-amber-600 dark:text-amber-400">
-                        {ch.number || ch.chapterNumber || idx + 1}
-                      </span>
-                    </div>
+                <motion.div key={ch.chapterNumber || ch.id || idx} variants={itemVariants}>
+                    <Link
+                      to={`/hadith/books/${bookSlug}/chapters/${ch.chapterNumber || ch.number || ch.id}`}
+                      className="flex items-center gap-4 p-4 bg-white dark:bg-gray-900/80 rounded-xl border border-gray-100 dark:border-gray-800 hover:border-amber-200/50 dark:hover:border-amber-800/50 hover:shadow-md transition-all duration-200 group"
+                    >
+                      <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-900/20 flex items-center justify-center shrink-0 group-hover:bg-amber-100 dark:group-hover:bg-amber-900/40 transition-colors">
+                        <span className="text-sm font-bold text-amber-600 dark:text-amber-400">
+                          {ch.chapterNumber || ch.number || idx + 1}
+                        </span>
+                      </div>
                     <div className="flex-1 min-w-0">
                       <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate">
-                        {ch.name || `Chapter ${ch.number || ch.chapterNumber || idx + 1}`}
+                        {ch.chapterName || ch.name || `Chapter ${ch.chapterNumber || ch.number || idx + 1}`}
                       </h3>
-                      {(ch.hadithCount !== undefined || ch.totalHadith !== undefined) && (
+                      {(ch.totalHadith !== undefined) && (
                         <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">
-                          {ch.hadithCount || ch.totalHadith || 0} hadith
+                          {ch.totalHadith} hadith
                         </p>
                       )}
                     </div>

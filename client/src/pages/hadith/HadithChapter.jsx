@@ -14,12 +14,10 @@ import Badge from '../../components/common/Badge';
 import toast from 'react-hot-toast';
 
 const gradeConfig = {
-  Sahih: { variant: 'success', label: 'Sahih (Authentic)' },
-  Hasan: { variant: 'warning', label: 'Hasan (Good)' },
-  Daif: { variant: 'default', label: 'Daʻīf (Weak)' },
-  'Daʻīf': { variant: 'default', label: 'Daʻīf (Weak)' },
-  Mawdu: { variant: 'error', label: 'Mawḍūʻ (Fabricated)' },
-  'Mawḍūʻ': { variant: 'error', label: 'Mawḍūʻ (Fabricated)' },
+  sahih: { variant: 'success', label: 'Sahih (Authentic)' },
+  hasan: { variant: 'warning', label: 'Hasan (Good)' },
+  daif: { variant: 'default', label: 'Daʻīf (Weak)' },
+  mawdu: { variant: 'error', label: 'Mawḍūʻ (Fabricated)' },
 };
 
 const ITEMS_PER_PAGE = 10;
@@ -42,9 +40,10 @@ export default function HadithChapter() {
       setCurrentPage(1);
       try {
         const data = await hadithService.getHadithByChapter(bookSlug, chapterNumber);
-        const list = data?.hadith || data?.results || (Array.isArray(data) ? data : []);
+        const list = data?.hadiths || data?.hadith || data?.results || (Array.isArray(data) ? data : []);
         setHadithList(list);
-        setChapterName(data?.chapterName || `Chapter ${chapterNumber}`);
+        const first = Array.isArray(list) && list.length > 0 ? list[0] : null;
+        setChapterName(first?.chapterName || data?.chapterName || `Chapter ${chapterNumber}`);
       } catch (err) {
         setError(err.message || 'Failed to load hadith');
       } finally {
@@ -145,7 +144,7 @@ export default function HadithChapter() {
           ) : (
             <motion.div initial="hidden" animate="visible" variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.06 } } }} className="space-y-5">
               {paginatedHadith.map((hadith, idx) => {
-                const gradeInfo = gradeConfig[hadith.grade] || gradeConfig.Daif;
+                const gradeInfo = gradeConfig[hadith.grade?.toLowerCase()] || gradeConfig.daif;
                 return (
                   <motion.div
                     key={hadith.id || idx}

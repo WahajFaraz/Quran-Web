@@ -1,5 +1,8 @@
 import { motion } from 'framer-motion';
 import { FiBookOpen, FiDatabase, FiBook, FiHelpCircle, FiClock, FiCompass, FiStar, FiHeart, FiUsers, FiGlobe, FiMail, FiMapPin } from 'react-icons/fi';
+import wahajImg from '../assets/images/team/wahaj-faraz.jpeg';
+import hamzaImg from '../assets/images/team/hamza-islam.jpeg';
+import faizanImg from '../assets/images/team/faizan-azfar.jpeg';
 
 const fadeUp = {
   hidden: { opacity: 0, y: 40 },
@@ -23,9 +26,27 @@ const features = [
 ];
 
 const team = [
-  { name: 'Nur Al-Quran Team', role: 'Development & Design', initials: 'NQ', color: 'from-emerald-500 to-amber-500' },
-  { name: 'Islamic Scholars Board', role: 'Content Review', initials: 'IS', color: 'from-amber-500 to-emerald-500' },
-  { name: 'Community Contributors', role: 'Translations & Feedback', initials: 'CC', color: 'from-emerald-500 to-teal-500' },
+  {
+    name: 'Wahaj Faraz',
+    role: 'Full-Stack Developer',
+    img: wahajImg,
+    thought: '"I believe the Quran is a guidance for all of humanity, and technology is the bridge that can connect every soul to its divine message. This platform is my humble effort to serve the Ummah and make the words of Allah accessible to every seeker of truth, wherever they may be."',
+    color: 'from-emerald-500 to-amber-500',
+  },
+  {
+    name: 'Hamza Islam',
+    role: 'Aspiring Full-Stack Developer',
+    img: hamzaImg,
+    thought: '"The preservation and dissemination of Islamic knowledge is a responsibility upon every Muslim. Through this platform, I hope to make the teachings of our beloved Prophet ﷺ and the beauty of the Quran accessible to seekers of knowledge around the world, inspiring a deeper connection with their Deen."',
+    color: 'from-amber-500 to-emerald-500',
+  },
+  {
+    name: 'S.M Faizan Azfar',
+    role: 'Technology Enthusiast & Future Developer',
+    img: faizanImg,
+    thought: '"Every feature we built, from accurate prayer times to Qibla direction and Hifz tracking, was designed with the sincere intention of bringing the Muslim community closer to their Deen. May this platform be a means of sadaqah jariyah for all of us — a lasting legacy that benefits generations to come."',
+    color: 'from-emerald-500 to-teal-500',
+  },
 ];
 
 export default function About() {
@@ -164,19 +185,27 @@ export default function About() {
             whileInView="visible"
             viewport={{ once: true }}
             variants={stagger}
-            className="grid md:grid-cols-3 gap-6"
+            className="grid md:grid-cols-3 gap-8"
           >
             {team.map((member) => (
               <motion.div
                 key={member.name}
                 variants={fadeUp}
-                className="text-center p-8 bg-white/80 dark:bg-gray-900/80 backdrop-blur-lg rounded-2xl border border-white/20 dark:border-gray-700/30 shadow-lg"
+                className="text-center p-6 bg-white/80 dark:bg-gray-900/80 backdrop-blur-lg rounded-2xl border border-white/20 dark:border-gray-700/30 shadow-lg hover:shadow-xl transition-all duration-300"
               >
-                <div className={`w-20 h-20 mx-auto mb-4 rounded-full bg-gradient-to-br ${member.color} flex items-center justify-center text-white text-xl font-bold shadow-lg`}>
-                  {member.initials}
+                <div className={`w-24 h-24 mx-auto mb-4 rounded-full bg-gradient-to-br ${member.color} p-1 shadow-lg`}>
+                  <img
+                    src={member.img}
+                    alt={member.name}
+                    className="w-full h-full rounded-full object-cover border-2 border-white dark:border-gray-900"
+                  />
                 </div>
                 <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100">{member.name}</h3>
-                <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{member.role}</p>
+                <p className="text-sm text-emerald-600 dark:text-emerald-400 font-medium mt-1">{member.role}</p>
+                <div className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-800">
+                  <FiBookOpen className="w-4 h-4 text-amber-400 mx-auto mb-2" />
+                  <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed italic">{member.thought}</p>
+                </div>
               </motion.div>
             ))}
           </motion.div>

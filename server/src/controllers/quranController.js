@@ -19,8 +19,10 @@ async function loadAllAyahs() {
       'ayahs.ayahNumber': 1,
       'ayahs.arabicText': 1,
       'ayahs.translationEn': 1,
+      'ayahs.translationUr': 1,
       'ayahs.juz': 1,
       'ayahs.sajdah': 1,
+      'ayahs.page15Line': 1,
     }
   )
     .sort({ surahNumber: 1 })
@@ -38,8 +40,10 @@ async function loadAllAyahs() {
         ayahNumber: ayah.ayahNumber,
         arabicText: ayah.arabicText,
         translation: ayah.translationEn || '',
+        translationUr: ayah.translationUr || '',
         juz: ayah.juz,
         sajdah: ayah.sajdah,
+        page15Line: ayah.page15Line,
       });
     }
   }
@@ -193,6 +197,7 @@ exports.searchQuran = asyncHandler(async (req, res) => {
         translationEn: '$ayahs.translationEn',
         translationUr: '$ayahs.translationUr',
         translationBn: '$ayahs.translationBn',
+        juz: '$ayahs.juz',
         juz: '$ayahs.juz',
       },
     },
@@ -362,9 +367,26 @@ exports.getTafseer = asyncHandler(async (req, res, next) => {
   });
 });
 
+const QARI_EVERYAYAH_MAP = {
+  1: 'Abdurrahmaan_As-Sudais',
+  2: 'Mishari_Rashid_al-Afasy',
+  3: 'Saad_al-Ghamidi',
+  4: 'Maher_Al-Muaiqly',
+  5: 'Abdul_Basit_Murattal',
+  6: 'Hani_Rifai',
+  7: 'Yasser_Ad-Dosari',
+  8: 'Nasser_Al-Qatami',
+  9: 'Khalil_Al-Hussary',
+  10: 'Muhammad_Jibreel',
+  11: 'Ali_Jaber',
+  12: 'Ahmad_Al-Ajmi',
+  13: 'Salah_Al-Budair',
+  14: 'Abdullah_Basfar',
+  15: 'Islam_Sobhi',
+};
+
 exports.getAudio = asyncHandler(async (req, res, next) => {
-  const { surahNumber } = req.params;
-  const { qari } = req.query;
+  const { surahNumber, qariId } = req.params;
 
   const surah = await QuranData.findOne(
     { surahNumber: parseInt(surahNumber, 10) },
@@ -375,9 +397,13 @@ exports.getAudio = asyncHandler(async (req, res, next) => {
     return next(new AppError('Surah not found', 404));
   }
 
+  const reciterDir = QARI_EVERYAYAH_MAP[parseInt(qariId)] || 'Abdurrahmaan_As-Sudais';
+
   const audioData = surah.ayahs.map((ayah) => ({
     ayahNumber: ayah.ayahNumber,
-    audioUrl: qari && ayah.audioUrls && ayah.audioUrls.get(qari) ? ayah.audioUrls.get(qari) : ayah.audioUrl,
+    audioUrl: (ayah.audioUrls && ayah.audioUrls.get(qariId))
+      ? ayah.audioUrls.get(qariId)
+      : `https://everyayah.com/data/${reciterDir}/${String(surahNumber).padStart(3, '0')}${String(ayah.ayahNumber).padStart(3, '0')}.mp3`,
     audioUrls: ayah.audioUrls ? Object.fromEntries(ayah.audioUrls) : {},
   }));
 

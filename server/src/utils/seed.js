@@ -1,14 +1,72 @@
 const mongoose = require('mongoose');
 const dotenv = require('dotenv');
 const path = require('path');
+const https = require('https');
 
 dotenv.config({ path: path.join(__dirname, '..', '..', '.env') });
 
-const User = require('../models/User');
 const QuranData = require('../models/QuranData');
 const Hadith = require('../models/Hadith');
 const config = require('../config/index');
 const { fetchAllHadithData } = require('./fetchHadithData');
+
+const TRANSLATION_CACHE = {};
+
+async function fetchJson(url) {
+  return new Promise((resolve, reject) => {
+    https.get(url, (res) => {
+      let data = '';
+      res.on('data', (chunk) => { data += chunk; });
+      res.on('end', () => {
+        try { resolve(JSON.parse(data)); } catch (e) { reject(e); }
+      });
+    }).on('error', reject);
+  });
+}
+
+async function fetchTranslations() {
+  try {
+    console.log('Fetching English translations from API...');
+    const enResp = await fetchJson('https://api.alquran.cloud/v1/quran/en.asad');
+    const enSurahs = enResp?.data?.surahs || [];
+    console.log(`  Got ${enSurahs.length} surahs of English translation`);
+
+    for (const s of enSurahs) {
+      const sn = s.number;
+      for (const a of s.ayahs) {
+        const key = `${sn}-${a.number}`;
+        if (!TRANSLATION_CACHE[key]) TRANSLATION_CACHE[key] = {};
+        TRANSLATION_CACHE[key].translationEn = a.text;
+      }
+    }
+  } catch (err) {
+    console.log('  English translation fetch failed (will use empty):', err.message);
+  }
+
+  try {
+    console.log('Fetching Urdu translations from API...');
+    const urResp = await fetchJson('https://api.alquran.cloud/v1/quran/ur.ahmedali');
+    const urSurahs = urResp?.data?.surahs || [];
+    console.log(`  Got ${urSurahs.length} surahs of Urdu translation`);
+
+    for (const s of urSurahs) {
+      const sn = s.number;
+      for (const a of s.ayahs) {
+        const key = `${sn}-${a.number}`;
+        if (!TRANSLATION_CACHE[key]) TRANSLATION_CACHE[key] = {};
+        TRANSLATION_CACHE[key].translationUr = a.text;
+      }
+    }
+  } catch (err) {
+    console.log('  Urdu translation fetch failed (will use empty):', err.message);
+  }
+
+  console.log(`Cached ${Object.keys(TRANSLATION_CACHE).length} ayah translations\n`);
+}
+
+function getTrans(surahNumber, ayahNumber) {
+  return TRANSLATION_CACHE[`${surahNumber}-${ayahNumber}`] || {};
+}
 
 const surahMeta = [
   { surahNumber: 1, surahName: 'Al-Fatiha', surahNameArabic: 'الفاتحة', surahNameEnglish: 'The Opening', revelationType: 'Meccan', totalAyahs: 7, paraNumber: 1 },
@@ -144,19 +202,10 @@ async function seed() {
     await Promise.all([
       QuranData.deleteMany({}),
       Hadith.deleteMany({}),
-      User.deleteMany({ email: 'admin@nuralquran.com' }),
     ]);
     console.log('Existing data cleared\n');
 
-    console.log('Seeding admin user...');
-    const admin = await User.create({
-      name: 'Admin',
-      email: 'admin@nuralquran.com',
-      password: 'Admin12345',
-      role: 'admin',
-      emailVerified: true,
-    });
-    console.log(`Admin user created: admin@nuralquran.com / Admin12345\n`);
+    await fetchTranslations();
 
     console.log('Loading ayah data from quran.json...');
     const ayahsRaw = require(path.join(__dirname, '..', 'data', 'quran.json'));
@@ -180,11 +229,12 @@ async function seed() {
             if (a.ayahNumber === 1 && meta.surahNumber !== 1) {
               text = text.replace(/^بِسْمِ اللَّهِ الرَّحْمَـ?ٰ?نِ الرَّحِيمِ\s*/u, '');
             }
+            const t = getTrans(meta.surahNumber, a.ayahNumber);
             return {
               ayahNumber: a.ayahNumber,
               arabicText: text,
-              translationEn: a.translation || '',
-              translationUr: '',
+              translationEn: t.translationEn || a.translation || '',
+              translationUr: t.translationUr || '',
               translationBn: '',
               tafseerIbnKathir: '',
               tafseerMuyassar: '',
@@ -209,7 +259,12 @@ async function seed() {
     console.log('114 Surahs seeded successfully\n');
 
     console.log('Seeding hadith data from fawazahmed0 API...');
-    const apiHadithDocs = await fetchAllHadithData();
+    let apiHadithDocs = [];
+    try {
+      apiHadithDocs = await fetchAllHadithData();
+    } catch (err) {
+      console.log('  Hadith API fetch failed:', err.message);
+    }
 
     const sampleDocs = extraHadithData.map((h) => ({
       ...h,
@@ -234,9 +289,8 @@ async function seed() {
 
     console.log('\n✓ Database seeding completed successfully!');
     console.log('─'.repeat(40));
-    console.log('Admin Login:');
-    console.log('  Email:    admin@nuralquran.com');
-    console.log('  Password: Admin12345');
+    console.log('To create an admin user, register via the app then update');
+    console.log('the role in the database, or use a setup script.');
     console.log('─'.repeat(40));
 
     process.exit(0);

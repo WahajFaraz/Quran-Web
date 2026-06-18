@@ -15,12 +15,10 @@ import HadithCard from '../../components/hadith/HadithCard';
 import toast from 'react-hot-toast';
 
 const gradeConfig = {
-  Sahih: { variant: 'success', label: 'Sahih (Authentic)', desc: 'A hadith with a continuous chain of narrators known for their reliability and absence of hidden defects.' },
-  Hasan: { variant: 'warning', label: 'Hasan (Good)', desc: 'A hadith whose chain is slightly less reliable than Sahih but still acceptable and used as evidence.' },
-  Daif: { variant: 'default', label: 'Daʻīf (Weak)', desc: 'A hadith that does not meet the criteria of Sahih or Hasan due to issues in its chain or text.' },
-  'Daʻīf': { variant: 'default', label: 'Daʻīf (Weak)', desc: 'A hadith that does not meet the criteria of Sahih or Hasan due to issues in its chain or text.' },
-  Mawdu: { variant: 'error', label: 'Mawḍūʻ (Fabricated)', desc: 'A fabricated hadith falsely attributed to the Prophet ﷺ. Not accepted as evidence.' },
-  'Mawḍūʻ': { variant: 'error', label: 'Mawḍūʻ (Fabricated)', desc: 'A fabricated hadith falsely attributed to the Prophet ﷺ. Not accepted as evidence.' },
+  sahih: { variant: 'success', label: 'Sahih (Authentic)', desc: 'A hadith with a continuous chain of narrators known for their reliability and absence of hidden defects.' },
+  hasan: { variant: 'warning', label: 'Hasan (Good)', desc: 'A hadith whose chain is slightly less reliable than Sahih but still acceptable and used as evidence.' },
+  daif: { variant: 'default', label: 'Daʻīf (Weak)', desc: 'A hadith that does not meet the criteria of Sahih or Hasan due to issues in its chain or text.' },
+  mawdu: { variant: 'error', label: 'Mawḍūʻ (Fabricated)', desc: 'A fabricated hadith falsely attributed to the Prophet ﷺ. Not accepted as evidence.' },
 };
 
 const tabs = [
@@ -137,7 +135,7 @@ export default function HadithDetail() {
     );
   }
 
-  const gradeInfo = gradeConfig[hadith.grade] || gradeConfig.Daif;
+  const gradeInfo = gradeConfig[hadith.grade?.toLowerCase()] || gradeConfig.daif;
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">

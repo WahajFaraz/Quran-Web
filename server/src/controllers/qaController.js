@@ -168,6 +168,10 @@ exports.voteQuestion = asyncHandler(async (req, res, next) => {
 });
 
 exports.submitAnswer = asyncHandler(async (req, res, next) => {
+  if (!['aalim', 'admin'].includes(req.user.role)) {
+    return next(new AppError('Only scholars (Aalim) can submit answers', 403));
+  }
+
   const question = await Question.findById(req.params.id);
   if (!question) {
     return next(new AppError('Question not found', 404));

@@ -1,13 +1,15 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { FiChevronLeft, FiChevronRight, FiSettings, FiList, FiHeadphones, FiChevronsLeft, FiChevronsRight } from 'react-icons/fi';
-import { useSurah } from '../../hooks/useQuran';
+import { FiChevronLeft, FiChevronRight, FiSettings, FiList, FiHeadphones, FiChevronsLeft, FiChevronsRight, FiBookmark, FiX } from 'react-icons/fi';
+import { useSurah, useBookmarks, useAddBookmark, useRemoveBookmark, useSaveReadingPosition, useAudio } from '../../hooks/useQuran';
+import { useAuth } from '../../hooks/useAuth';
 import LoadingSkeleton from '../../components/common/LoadingSkeleton';
 import ErrorMessage from '../../components/common/ErrorMessage';
 import MushafPage from '../../components/quran/MushafPage';
-import { SURAH_NAMES, QARI_LIST } from '../../utils/constants';
-import { splitAyahsIntoLines, paginateLines } from '../../utils/mushafLayout';
+import AudioPlayer from '../../components/common/AudioPlayer';
+import { SURAH_NAMES, QARI_LIST, QARI_EVERYAYAH_MAP } from '../../utils/constants';
+import { paginateByMushafPages } from '../../utils/mushafLayout';
 
 const surahNamesArabic = [
   'الفاتحة', 'البقرة', 'آل عمران', 'النساء', 'المائدة', 'الأنعام', 'الأعراف', 'الأنفال', 'التوبة', 'يونس',
@@ -49,7 +51,7 @@ const totalAyahs = [
 ];
 
 function SettingsPanel({
-  fontSize, setFontSize, showTranslation, setShowTranslation, showTafseer, setShowTafseer,
+  fontSize, setFontSize, translationLang, setTranslationLang, showTafseer, setShowTafseer,
   lineFormat, setLineFormat, selectedQari, setSelectedQari, surahNumber,
 }) {
   return (
@@ -74,13 +76,21 @@ function SettingsPanel({
           ))}
         </div>
       </div>
+      <div>
+        <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">Translation</label>
+        <div className="flex gap-1">
+          {[
+            { value: 'off', label: 'Off' },
+            { value: 'en', label: 'English' },
+            { value: 'ur', label: 'Urdu' },
+          ].map((opt) => (
+            <button key={opt.value} onClick={() => setTranslationLang(opt.value)}
+              className={`flex-1 py-1.5 rounded-lg text-xs font-medium transition-all ${translationLang === opt.value ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400' : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'}`}
+            >{opt.label}</button>
+          ))}
+        </div>
+      </div>
       <div className="space-y-2">
-        <label className="flex items-center justify-between">
-          <span className="text-sm text-gray-700 dark:text-gray-300">Translation</span>
-          <button onClick={() => setShowTranslation(!showTranslation)}
-            className={`relative w-10 h-5 rounded-full transition-colors ${showTranslation ? 'bg-emerald-500' : 'bg-gray-300 dark:bg-gray-600'}`}
-          ><div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${showTranslation ? 'translate-x-5' : 'translate-x-0.5'}`} /></button>
-        </label>
         <label className="flex items-center justify-between">
           <span className="text-sm text-gray-700 dark:text-gray-300">Tafseer</span>
           <button onClick={() => setShowTafseer(!showTafseer)}
@@ -109,14 +119,23 @@ export default function QuranSurah() {
   const pageParam = Number(searchParams.get('page')) || 1;
 
   const [currentPage, setCurrentPage] = useState(pageParam);
-  const [showTranslation, setShowTranslation] = useState(() => localStorage.getItem('quran-show-translation') !== 'false');
+  const [translationLang, setTranslationLang] = useState(() => localStorage.getItem('quran-translation-lang') || 'en');
   const [showTafseer, setShowTafseer] = useState(() => localStorage.getItem('quran-show-tafseer') === 'true');
   const [fontSize, setFontSize] = useState(() => localStorage.getItem('quran-font-size') || 'xl');
   const [lineFormat, setLineFormat] = useState(() => Number(localStorage.getItem('quran-line-format')) || 15);
   const [selectedQari, setSelectedQari] = useState(() => Number(localStorage.getItem('quran-qari')) || 1);
   const [showSettings, setShowSettings] = useState(false);
+  const [showAudioPlayer, setShowAudioPlayer] = useState(false);
+  const [bookmarked, setBookmarked] = useState(false);
+  const [bookmarkId, setBookmarkId] = useState(null);
 
-  useEffect(() => { localStorage.setItem('quran-show-translation', String(showTranslation)); }, [showTranslation]);
+  const { user, isAuthenticated } = useAuth();
+  const { data: bookmarksData } = useBookmarks();
+  const addBookmark = useAddBookmark();
+  const removeBookmark = useRemoveBookmark();
+  const saveReadingPosition = useSaveReadingPosition();
+
+  useEffect(() => { localStorage.setItem('quran-translation-lang', translationLang); }, [translationLang]);
   useEffect(() => { localStorage.setItem('quran-show-tafseer', String(showTafseer)); }, [showTafseer]);
   useEffect(() => { localStorage.setItem('quran-font-size', fontSize); }, [fontSize]);
 
@@ -125,37 +144,76 @@ export default function QuranSurah() {
   const ayahs = useMemo(() => {
     const data = rawSurah?.ayahs || [];
     if (data.length > 0) {
-      return data.map(a => ({ ...a, translation: a.translationEn || a.translation || '', juzNumber: a.juz || a.juzNumber }));
+      return data.map(a => ({
+        ...a,
+        translation: a.translationEn || a.translation || '',
+        translationUr: a.translationUr || '',
+        juzNumber: a.juz || a.juzNumber,
+      }));
     }
     const count = totalAyahs[surahNum - 1] || 7;
-    return Array.from({ length: count }, (_, i) => ({ ayahNumber: i + 1, arabicText: '', translation: '', surahNumber: surahNum }));
+    return Array.from({ length: count }, (_, i) => ({ ayahNumber: i + 1, arabicText: '', translation: '', translationUr: '', surahNumber: surahNum }));
   }, [rawSurah, surahNum]);
 
-  const allLines = useMemo(
-    () => splitAyahsIntoLines(ayahs, lineFormat, fontSize),
+  const mushafPages = useMemo(
+    () => paginateByMushafPages(ayahs, lineFormat, fontSize),
     [ayahs, lineFormat, fontSize]
   );
 
-  const linePages = useMemo(
-    () => paginateLines(allLines, lineFormat),
-    [allLines, lineFormat]
-  );
+  const totalPages = mushafPages.length;
+  const currentPageData = mushafPages[Math.min(Math.max(0, currentPage - 1), totalPages - 1)] || { ayahs: [], lines: [] };
+  const pageLines = currentPageData.lines;
+  const currentAyahs = currentPageData.ayahs;
 
-  const totalPages = linePages.length;
-  const pageLines = linePages[Math.min(Math.max(0, currentPage - 1), totalPages - 1)] || [];
+  const audioUrl = useMemo(() => {
+    const reciterDir = QARI_EVERYAYAH_MAP[selectedQari] || 'Abdurrahmaan_As-Sudais';
+    return `https://everyayah.com/data/${reciterDir}/${String(surahNum).padStart(3, '0')}.mp3`;
+  }, [surahNum, selectedQari]);
 
-  const currentAyahs = useMemo(() => {
-    const seen = new Set();
-    const result = [];
-    for (const line of pageLines) {
-      const ayah = ayahs.find(a => a.surahNumber === line.surahNumber && a.ayahNumber === line.ayahNumber);
-      if (ayah && !seen.has(`${ayah.surahNumber}-${ayah.ayahNumber}`)) {
-        seen.add(`${ayah.surahNumber}-${ayah.ayahNumber}`);
-        result.push(ayah);
+  useEffect(() => {
+    if (isAuthenticated && bookmarksData?.bookmarks) {
+      const existing = bookmarksData.bookmarks.find(
+        (b) => b.type === 'surah' && b.surahNumber === surahNum
+      );
+      if (existing) {
+        setBookmarked(true);
+        setBookmarkId(existing._id);
+      } else {
+        setBookmarked(false);
+        setBookmarkId(null);
       }
     }
-    return result;
-  }, [pageLines, ayahs]);
+  }, [isAuthenticated, bookmarksData, surahNum]);
+
+  const handleToggleBookmark = useCallback(() => {
+    if (!isAuthenticated) return;
+    if (bookmarked && bookmarkId) {
+      removeBookmark.mutate(bookmarkId);
+      setBookmarked(false);
+      setBookmarkId(null);
+    } else {
+      addBookmark.mutate(
+        { surahNumber: surahNum, type: 'surah' },
+        {
+          onSuccess: (data) => {
+            if (data?.bookmark?._id) setBookmarkId(data.bookmark._id);
+            setBookmarked(true);
+          },
+        }
+      );
+    }
+  }, [isAuthenticated, bookmarked, bookmarkId, surahNum, addBookmark, removeBookmark]);
+
+  const savePosition = useCallback(() => {
+    if (!isAuthenticated) return;
+    const firstAyah = currentAyahs[0];
+    saveReadingPosition.mutate({
+      surahNumber: surahNum,
+      ayahNumber: firstAyah?.ayahNumber || null,
+      pageNumber: currentPage,
+      lineFormat: `${lineFormat}line`,
+    });
+  }, [isAuthenticated, surahNum, currentPage, currentAyahs, lineFormat, saveReadingPosition]);
 
   useEffect(() => {
     setCurrentPage(1);
@@ -165,6 +223,13 @@ export default function QuranSurah() {
     if (currentPage > totalPages) setCurrentPage(totalPages || 1);
   }, [totalPages]);
 
+  useEffect(() => {
+    if (currentPage > 0 && isAuthenticated) {
+      const timer = setTimeout(() => savePosition(), 500);
+      return () => clearTimeout(timer);
+    }
+  }, [currentPage, isAuthenticated]);
+
   const surahInfo = useMemo(() => ({
     number: surahNum,
     nameEnglish: rawSurah?.surahNameEnglish || rawSurah?.nameEnglish || SURAH_NAMES[surahNum - 1] || `Surah ${surahNum}`,
@@ -173,8 +238,6 @@ export default function QuranSurah() {
     totalAyahs: rawSurah?.totalAyahs || totalAyahs[surahNum - 1],
     para: rawSurah?.paraNumber || rawSurah?.para || Math.ceil(surahNum / 4),
   }), [rawSurah, surahNum]);
-
-  const showBismillah = surahNum !== 9 && surahNum !== 1;
 
   const surahOptions = SURAH_NAMES.map((name, i) => ({ value: i + 1, label: `${i + 1}. ${name}` }));
 
@@ -224,6 +287,18 @@ export default function QuranSurah() {
                 </div>
                 <h1 className="text-4xl sm:text-5xl lg:text-6xl font-arabic text-white mb-3" dir="rtl">{surahInfo.nameArabic}</h1>
                 <h2 className="text-xl sm:text-2xl font-bold text-amber-400 mb-2">{surahInfo.nameEnglish}</h2>
+                {isAuthenticated && (
+                  <button onClick={handleToggleBookmark}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
+                      bookmarked
+                        ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                        : 'bg-white/10 text-gray-300 hover:bg-white/20 border border-transparent'
+                    }`}
+                  >
+                    <FiBookmark className={`w-3.5 h-3.5 ${bookmarked ? 'fill-amber-400' : ''}`} />
+                    {bookmarked ? 'Bookmarked' : 'Bookmark'}
+                  </button>
+                )}
                 <div className="flex items-center justify-center gap-4 text-sm text-gray-400">
                   <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/10">{surahInfo.revelationType === 'Meccan' ? 'مكية' : 'مدنية'}</span>
                   <span>{surahInfo.totalAyahs} Ayahs</span>
@@ -231,19 +306,6 @@ export default function QuranSurah() {
                 </div>
               </div>
             </motion.div>
-
-            {showBismillah && (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.2 }}
-                className="text-center py-8 mb-6 border-b border-gray-200 dark:border-gray-800"
-              >
-                <p className="text-2xl sm:text-3xl font-arabic text-gray-600 dark:text-gray-400 leading-relaxed" dir="rtl">
-                  بِسْمِ اللَّـهِ الرَّحْمَـٰنِ الرَّحِيمِ
-                </p>
-              </motion.div>
-            )}
 
             <div className="space-y-4">
               <div className="flex items-center justify-between">
@@ -256,10 +318,10 @@ export default function QuranSurah() {
                 ayahs={currentAyahs}
                 lines={pageLines}
                 fontSize={fontSize}
-                showTranslation={showTranslation}
-                pageNumber={currentPage}
+                translationLang={translationLang}
+                pageNumber={currentPageData.pageNumber || currentPage}
                 totalPages={totalPages}
-                prevPageLastSurah={currentPage > 1 ? linePages[currentPage - 2]?.[linePages[currentPage - 2]?.length - 1]?.surahNumber : null}
+                prevPageLastSurah={currentPage > 1 ? mushafPages[currentPage - 2]?.ayahs?.slice(-1)[0]?.surahNumber : null}
               />
 
               {totalPages > 1 && (
@@ -346,15 +408,24 @@ export default function QuranSurah() {
                 </div>
                 {showSettings && (
                   <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-800">
-                    <SettingsPanel fontSize={fontSize} setFontSize={setFontSize} showTranslation={showTranslation} setShowTranslation={setShowTranslation}
+                    <SettingsPanel fontSize={fontSize} setFontSize={setFontSize} translationLang={translationLang} setTranslationLang={setTranslationLang}
                       showTafseer={showTafseer} setShowTafseer={setShowTafseer} lineFormat={lineFormat} setLineFormat={setLineFormat}
                       selectedQari={selectedQari} setSelectedQari={setSelectedQari} surahNumber={surahNum} />
                   </motion.div>
                 )}
               </div>
-              <button onClick={() => { const audioEl = new Audio(); audioEl.play().catch(() => {}); }}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white text-sm font-medium rounded-xl shadow-lg shadow-emerald-500/25 transition-all"
-              ><FiHeadphones className="w-4 h-4" /><span>Play Full Surah</span></button>
+              {showAudioPlayer ? (
+                <div className="relative">
+                  <button onClick={() => setShowAudioPlayer(false)}
+                    className="absolute -top-2 -right-2 z-10 w-6 h-6 bg-gray-200 dark:bg-gray-700 rounded-full flex items-center justify-center text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 transition-colors"
+                  ><FiX className="w-3 h-3" /></button>
+                  <AudioPlayer src={audioUrl} surahName={SURAH_NAMES[surahNum - 1]} qariName={QARI_LIST.find(q => q.id === selectedQari)?.name} autoPlay />
+                </div>
+              ) : (
+                <button onClick={() => setShowAudioPlayer(true)}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white text-sm font-medium rounded-xl shadow-lg shadow-emerald-500/25 transition-all"
+                ><FiHeadphones className="w-4 h-4" /><span>Play Full Surah</span></button>
+              )}
             </div>
           </div>
         </div>

@@ -71,15 +71,7 @@ export function AuthProvider({ children }) {
 
   const register = useCallback(async (name, email, password) => {
     const data = await authService.register(name, email, password);
-    const authToken = data.token || data.accessToken;
-    const userData = data.user || data;
-
-    localStorage.setItem('token', authToken);
-    localStorage.setItem('user', JSON.stringify(userData));
-    api.defaults.headers.common['Authorization'] = `Bearer ${authToken}`;
-    setToken(authToken);
-    setUser(userData);
-    return userData;
+    return data;
   }, []);
 
   const updateProfile = useCallback(async (data) => {

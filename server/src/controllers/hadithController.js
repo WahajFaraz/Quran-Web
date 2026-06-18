@@ -68,25 +68,14 @@ exports.getChapters = asyncHandler(async (req, res, next) => {
 exports.getHadithByChapter = asyncHandler(async (req, res) => {
   const { bookSlug, chapterNumber } = req.params;
 
-  const features = new APIFeatures(
-    Hadith.find({ bookSlug, chapterNumber: parseInt(chapterNumber, 10) }),
-    req.query
-  )
-    .sort()
-    .limitFields()
-    .paginate();
-
-  const hadiths = await features.query;
-  const total = await Hadith.countDocuments({
+  const hadiths = await Hadith.find({
     bookSlug,
     chapterNumber: parseInt(chapterNumber, 10),
-  });
-  const pagination = await features.getPaginationInfo(total);
+  }).sort({ hadithNumber: 1 });
 
   res.status(200).json({
     success: true,
     count: hadiths.length,
-    pagination,
     hadiths,
   });
 });
@@ -109,7 +98,7 @@ exports.searchHadith = asyncHandler(async (req, res) => {
 
   const filter = {};
   if (book) filter.bookSlug = book;
-  if (grade) filter.grade = grade;
+  if (grade) filter.grade = grade.toLowerCase();
 
   if (q) {
     filter.$or = [
@@ -122,19 +111,12 @@ exports.searchHadith = asyncHandler(async (req, res) => {
     ];
   }
 
-  const features = new APIFeatures(Hadith.find(filter), req.query)
-    .sort()
-    .limitFields()
-    .paginate();
-
-  const hadiths = await features.query;
-  const total = await Hadith.countDocuments(filter);
-  const pagination = await features.getPaginationInfo(total);
+  const hadiths = await Hadith.find(filter).sort({ bookSlug: 1, hadithNumber: 1 });
+  const total = hadiths.length;
 
   res.status(200).json({
     success: true,
-    count: hadiths.length,
-    pagination,
+    count: total,
     hadiths,
   });
 });
@@ -158,7 +140,7 @@ exports.getRandomHadith = asyncHandler(async (req, res) => {
   });
 });
 
-exports.getHadithByGrade = asyncHandler(async (req, res) => {
+exports.getHadithByGrade = asyncHandler(async (req, res, next) => {
   const { grade } = req.params;
 
   const validGrades = ['sahih', 'hasan', 'daif', 'mawdu'];
@@ -166,19 +148,11 @@ exports.getHadithByGrade = asyncHandler(async (req, res) => {
     return next(new AppError('Grade must be sahih, hasan, daif, or mawdu', 400));
   }
 
-  const features = new APIFeatures(Hadith.find({ grade }), req.query)
-    .sort()
-    .limitFields()
-    .paginate();
-
-  const hadiths = await features.query;
-  const total = await Hadith.countDocuments({ grade });
-  const pagination = await features.getPaginationInfo(total);
+  const hadiths = await Hadith.find({ grade }).sort({ bookSlug: 1, hadithNumber: 1 });
 
   res.status(200).json({
     success: true,
     count: hadiths.length,
-    pagination,
     hadiths,
   });
 });

@@ -4,16 +4,14 @@ import { FiBook, FiUser, FiHash } from 'react-icons/fi';
 import Badge from '../common/Badge';
 
 const gradeConfig = {
-  Sahih: { variant: 'success', label: 'Sahih' },
-  Hasan: { variant: 'warning', label: 'Hasan' },
-  Daif: { variant: 'default', label: 'Daʻīf' },
-  'Daʻīf': { variant: 'default', label: 'Daʻīf' },
-  Mawdu: { variant: 'error', label: 'Mawḍūʻ' },
-  'Mawḍūʻ': { variant: 'error', label: 'Mawḍūʻ' },
+  sahih: { variant: 'success', label: 'Sahih' },
+  hasan: { variant: 'warning', label: 'Hasan' },
+  daif: { variant: 'default', label: 'Daʻīf' },
+  mawdu: { variant: 'error', label: 'Mawḍūʻ' },
 };
 
 function getGradeConfig(grade) {
-  return gradeConfig[grade] || { variant: 'default', label: grade };
+  return gradeConfig[grade?.toLowerCase()] || { variant: 'default', label: grade || 'Unknown' };
 }
 
 export default function HadithCard({ hadith, index = 0 }) {

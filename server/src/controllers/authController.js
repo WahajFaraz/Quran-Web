@@ -24,7 +24,12 @@ exports.register = asyncHandler(async (req, res, next) => {
   }
 
   const user = await User.create({ name, email, password });
-  generateTokenResponse(user, 201, res);
+
+  res.status(201).json({
+    success: true,
+    message: 'Account created successfully. Please log in.',
+    user: user.toPublicProfile(),
+  });
 });
 
 exports.login = asyncHandler(async (req, res, next) => {
@@ -138,6 +143,10 @@ exports.resetPassword = asyncHandler(async (req, res, next) => {
   await user.save();
 
   generateTokenResponse(user, 200, res);
+});
+
+exports.logout = asyncHandler(async (req, res) => {
+  res.status(200).json({ success: true, message: 'Logged out successfully' });
 });
 
 exports.verifyEmail = asyncHandler(async (req, res, next) => {

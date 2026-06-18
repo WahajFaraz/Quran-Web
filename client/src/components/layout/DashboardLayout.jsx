@@ -1,15 +1,18 @@
 import { Outlet, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import Sidebar from './Sidebar';
+import Navbar from './Navbar';
 
 export default function DashboardLayout() {
   const location = useLocation();
 
   return (
-    <div className="flex h-screen overflow-hidden bg-gray-50 dark:bg-gray-950">
-      <Sidebar />
-      <main className="flex-1 overflow-y-auto scrollbar-thin">
-        <div className="p-4 md:p-6 lg:p-8 pt-20 lg:pt-6 max-w-7xl mx-auto">
+    <>
+      <Navbar />
+      <div className="flex h-screen overflow-hidden bg-gray-50 dark:bg-gray-950 pt-16 md:pt-20">
+        <Sidebar />
+        <main className="flex-1 overflow-y-auto scrollbar-thin">
+          <div className="p-4 md:p-6 lg:p-8 max-w-7xl mx-auto">
           <AnimatePresence mode="wait">
             <motion.div
               key={location.pathname}
@@ -24,5 +27,6 @@ export default function DashboardLayout() {
         </div>
       </main>
     </div>
+    </>
   );
 }

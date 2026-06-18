@@ -18,6 +18,7 @@ router.put('/profile', protect, updateProfileValidation, validate, authControlle
 router.put('/update-password', protect, authController.updatePassword);
 router.post('/forgot-password', forgotPasswordValidation, validate, authController.forgotPassword);
 router.post('/reset-password', resetPasswordValidation, validate, authController.resetPassword);
+router.post('/logout', authController.logout);
 router.post('/verify-email', protect, authController.verifyEmail);
 router.delete('/account', protect, authController.deleteAccount);
 

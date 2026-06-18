@@ -3,6 +3,7 @@ import { Outlet, NavLink, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiGrid, FiMessageSquare, FiUser, FiLogOut, FiMenu, FiX, FiChevronLeft, FiAward } from 'react-icons/fi';
 import { useAuth } from '../../hooks/useAuth';
+import Navbar from './Navbar';
 
 const sidebarItems = [
   { label: 'Dashboard', path: '/aalim/dashboard', icon: FiGrid },
@@ -89,7 +90,9 @@ export default function AalimLayout() {
   );
 
   return (
-    <div className="flex h-screen overflow-hidden bg-gray-50 dark:bg-gray-950">
+    <>
+      <Navbar />
+      <div className="flex h-screen overflow-hidden bg-gray-50 dark:bg-gray-950 pt-16 md:pt-20">
       <button
         className="lg:hidden fixed top-4 left-4 z-50 p-2.5 rounded-xl bg-white dark:bg-gray-900 shadow-lg border border-gray-200 dark:border-gray-800 text-gray-600 dark:text-gray-400"
         onClick={() => setMobileOpen(!mobileOpen)}
@@ -163,5 +166,6 @@ export default function AalimLayout() {
         </div>
       </main>
     </div>
+    </>
   );
 }

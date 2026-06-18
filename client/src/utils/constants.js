@@ -90,15 +90,15 @@ export const LINE_FORMATS = {
 };
 
 export const HADITH_BOOKS = [
-  { slug: 'bukhari', name: 'Sahih Bukhari', nameArabic: 'صحيح البخاري', hadithCount: 7563 },
-  { slug: 'muslim', name: 'Sahih Muslim', nameArabic: 'صحيح مسلم', hadithCount: 5362 },
-  { slug: 'abudawud', name: 'Sunan Abi Dawud', nameArabic: 'سنن أبي داود', hadithCount: 5274 },
-  { slug: 'tirmidhi', name: 'Jami Al-Tirmidhi', nameArabic: 'جامع الترمذي', hadithCount: 3956 },
-  { slug: 'nasai', name: 'Sunan Al-Nasai', nameArabic: 'سنن النسائي', hadithCount: 5761 },
-  { slug: 'ibnmajah', name: 'Sunan Ibn Majah', nameArabic: 'سنن ابن ماجه', hadithCount: 4341 },
-  { slug: 'musnad', name: 'Musnad Ahmed', nameArabic: 'مسند أحمد', hadithCount: 26363 },
-  { slug: 'malik', name: 'Muwatta Malik', nameArabic: 'موطأ مالك', hadithCount: 1594 },
-  { slug: 'darimi', name: 'Sunan Al-Darimi', nameArabic: 'سنن الدارمي', hadithCount: 3367 },
+  { slug: 'bukhari', name: 'Sahih Bukhari', nameArabic: 'صحيح البخاري', hadithCount: 7580 },
+  { slug: 'muslim', name: 'Sahih Muslim', nameArabic: 'صحيح مسلم', hadithCount: 7360 },
+  { slug: 'abudawud', name: 'Sunan Abi Dawud', nameArabic: 'سنن أبي داود', hadithCount: 5272 },
+  { slug: 'tirmidhi', name: 'Jami Al-Tirmidhi', nameArabic: 'جامع الترمذي', hadithCount: 3924 },
+  { slug: 'nasai', name: 'Sunan Al-Nasai', nameArabic: 'سنن النسائي', hadithCount: 5679 },
+  { slug: 'ibnmajah', name: 'Sunan Ibn Majah', nameArabic: 'سنن ابن ماجه', hadithCount: 4338 },
+  { slug: 'musnad', name: 'Musnad Ahmed', nameArabic: 'مسند أحمد', hadithCount: 2 },
+  { slug: 'malik', name: 'Muwatta Malik', nameArabic: 'موطأ مالك', hadithCount: 1829 },
+  { slug: 'darimi', name: 'Sunan Al-Darimi', nameArabic: 'سنن الدارمي', hadithCount: 2 },
 ];
 
 export const QA_CATEGORIES = [
@@ -150,3 +150,21 @@ export const SURAH_NAMES = [
   "Quraish", "Al-Ma'un", "Al-Kawthar", "Al-Kafirun", "An-Nasr",
   "Al-Masad", "Al-Ikhlas", "Al-Falaq", "An-Nas",
 ];
+
+export const QARI_EVERYAYAH_MAP = {
+  1: 'Abdurrahmaan_As-Sudais',
+  2: 'Mishari_Rashid_al-Afasy',
+  3: 'Saad_al-Ghamidi',
+  4: 'Maher_Al-Muaiqly',
+  5: 'Abdul_Basit_Murattal',
+  6: 'Hani_Rifai',
+  7: 'Yasser_Ad-Dosari',
+  8: 'Nasser_Al-Qatami',
+  9: 'Khalil_Al-Hussary',
+  10: 'Muhammad_Jibreel',
+  11: 'Ali_Jaber',
+  12: 'Ahmad_Al-Ajmi',
+  13: 'Salah_Al-Budair',
+  14: 'Abdullah_Basfar',
+  15: 'Islam_Sobhi',
+};

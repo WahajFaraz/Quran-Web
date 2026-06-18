@@ -157,10 +157,10 @@ exports.getAzanSchedule = asyncHandler(async (req, res) => {
     }
 
     const timings = data.data.timings;
-    const nextPrayer = null;
-    let currentTime = new Date();
-    let currentHour = currentTime.getHours();
-    let currentMin = currentTime.getMinutes();
+    let nextPrayer = null;
+    const currentTime = new Date();
+    const currentHour = currentTime.getHours();
+    const currentMin = currentTime.getMinutes();
 
     const prayerOrder = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
     for (const prayer of prayerOrder) {

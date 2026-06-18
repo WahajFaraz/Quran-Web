@@ -4,11 +4,10 @@ import { motion } from 'framer-motion';
 import { FiChevronLeft, FiChevronRight, FiSettings, FiBookOpen } from 'react-icons/fi';
 import { useAllAyahs } from '../../hooks/useQuran';
 import MushafPage from '../../components/quran/MushafPage';
-import LoadingSpinner from '../../components/common/LoadingSpinner';
 import LoadingSkeleton from '../../components/common/LoadingSkeleton';
 import ErrorMessage from '../../components/common/ErrorMessage';
 import { LINE_FORMATS, SURAH_NAMES } from '../../utils/constants';
-import { splitAyahsIntoLines, paginateLines } from '../../utils/mushafLayout';
+import { paginateByMushafPages } from '../../utils/mushafLayout';
 
 const FONT_SIZES = ['base', 'lg', 'xl', '2xl', '3xl'];
 
@@ -42,32 +41,16 @@ export default function QuranMushafView() {
 
   const pageParam = Number(searchParams.get('page')) || 1;
 
-  const allLines = useMemo(
-    () => splitAyahsIntoLines(allAyahs, lineFormat, fontSize),
+  const mushafPages = useMemo(
+    () => paginateByMushafPages(allAyahs, lineFormat, fontSize),
     [allAyahs, lineFormat, fontSize]
   );
 
-  const linePages = useMemo(
-    () => paginateLines(allLines, lineFormat),
-    [allLines, lineFormat]
-  );
-
-  const totalPages = linePages.length;
+  const totalPages = mushafPages.length;
   const currentPage = Math.min(Math.max(1, pageParam), totalPages || 1);
-  const pageLines = linePages[currentPage - 1] || [];
-
-  const pageAyahs = useMemo(() => {
-    const seenAyahs = new Set();
-    const result = [];
-    for (const line of pageLines) {
-      const ayah = allAyahs.find(a => a.surahNumber === line.surahNumber && a.ayahNumber === line.ayahNumber);
-      if (ayah && !seenAyahs.has(`${ayah.surahNumber}-${ayah.ayahNumber}`)) {
-        seenAyahs.add(`${ayah.surahNumber}-${ayah.ayahNumber}`);
-        result.push(ayah);
-      }
-    }
-    return result;
-  }, [pageLines, allAyahs]);
+  const currentPageData = mushafPages[currentPage - 1] || { ayahs: [], lines: [] };
+  const pageLines = currentPageData.lines;
+  const pageAyahs = currentPageData.ayahs;
 
   const pageInfo = useMemo(() => {
     if (pageAyahs.length === 0) return { surahNames: '', ayahRange: '', juzInfo: '' };
@@ -167,10 +150,10 @@ export default function QuranMushafView() {
               ayahs={pageAyahs}
               lines={pageLines}
               fontSize={fontSize}
-              showTranslation={showTranslation}
-              pageNumber={currentPage}
+              translationLang={showTranslation ? 'en' : 'off'}
+              pageNumber={currentPageData.pageNumber || currentPage}
               totalPages={totalPages}
-              prevPageLastSurah={currentPage > 1 ? linePages[currentPage - 2]?.[linePages[currentPage - 2]?.length - 1]?.surahNumber : null}
+              prevPageLastSurah={currentPage > 1 ? mushafPages[currentPage - 2]?.ayahs?.slice(-1)[0]?.surahNumber : null}
             />
 
             <div className="mt-6 flex items-center justify-between">
